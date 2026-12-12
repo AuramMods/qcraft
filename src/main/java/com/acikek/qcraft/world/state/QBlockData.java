@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -70,9 +71,14 @@ public class QBlockData extends LocationState<QBlockLocation, QBlockLocation.Pai
      * @return The {@link QBlockLocation}s that are in a loaded chunk.
      */
     public List<QBlockLocation> getLoadedLocations(ServerWorld world) {
-        return locations.list.stream()
-                .filter(location -> world.getChunkManager().isChunkLoaded(location.pos.getX() / 16, location.pos.getZ() / 16))
-                .collect(Collectors.toList());
+        var loaded = new ArrayList<QBlockLocation>();
+        if (locations.list.isEmpty()) return loaded;
+        for (QBlockLocation location : locations.list) {
+            if (world.getChunkManager().isChunkLoaded(location.pos.getX() / 16, location.pos.getZ() / 16)) {
+                loaded.add(location);
+            }
+        }
+        return loaded;
     }
 
     /**
