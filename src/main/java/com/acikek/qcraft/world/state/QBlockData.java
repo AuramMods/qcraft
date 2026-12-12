@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
@@ -39,7 +41,14 @@ public class QBlockData extends LocationState<QBlockLocation, QBlockLocation.Pai
     }
 
     public List<QBlockLocation> getLoadedLocations(ServerLevel level) {
-        return locations.values().stream().filter(location -> level.hasChunkAt(location.pos)).toList();
+        var stored = locations.values();
+        if (stored.isEmpty()) return List.of();
+
+        var loaded = new ArrayList<QBlockLocation>();
+        for (QBlockLocation location : stored) {
+            if (level.hasChunkAt(location.pos)) loaded.add(location);
+        }
+        return Collections.unmodifiableList(loaded);
     }
 
     public QBlockLocation add(QBlock.Type type, BlockPos pos, ItemStack stack) {
